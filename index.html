@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
@@ -2628,8 +2628,8 @@
             <button type="button" onclick="toggleFormMinimize(); closeMobileHeaderMenu();"
                 class="w-full py-2.5 px-3 rounded-xl flex items-center justify-between hover:bg-emerald-50 active:bg-emerald-100 text-left transition cursor-pointer text-xs font-bold text-emerald-700">
                 <span class="flex items-center gap-2.5">
-                    <i id="menu-item-view-icon" class="fa-solid fa-eye text-sm w-4 text-center text-emerald-600"></i>
-                    <span id="menu-item-view-label">Preview Live Resume</span>
+                    <i id="mobile-menu-item-view-icon" class="fa-solid fa-eye text-sm w-4 text-center text-emerald-600"></i>
+                    <span id="mobile-menu-item-view-label">Preview Live Resume</span>
                 </span>
                 <span
                     class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-extrabold uppercase border border-emerald-200">Toggle</span>
@@ -8631,16 +8631,22 @@
         }
 
         function updateMobileMenuContent() {
-            const viewIcon = document.getElementById('menu-item-view-icon');
-            const viewLbl = document.getElementById('menu-item-view-label');
-            if (viewIcon && viewLbl) {
-                if (isFormMinimized) {
-                    viewIcon.className = 'fa-solid fa-pen-to-square text-sm w-4 text-center text-amber-400';
-                    viewLbl.innerText = 'Edit Resume Form';
-                } else {
-                    viewIcon.className = 'fa-solid fa-eye text-sm w-4 text-center text-emerald-400';
-                    viewLbl.innerText = 'Preview Live Resume';
-                }
+            const labelText = isFormMinimized ? 'Edit Resume Form' : 'Preview Live Resume';
+
+            const desktopIcon = document.getElementById('menu-item-view-icon');
+            const desktopLbl = document.getElementById('menu-item-view-label');
+            if (desktopIcon && desktopLbl) {
+                desktopIcon.className = isFormMinimized ? 'fa-solid fa-pen-to-square' : 'fa-solid fa-eye';
+                desktopLbl.innerText = labelText;
+            }
+
+            const mobileIcon = document.getElementById('mobile-menu-item-view-icon');
+            const mobileLbl = document.getElementById('mobile-menu-item-view-label');
+            if (mobileIcon && mobileLbl) {
+                mobileIcon.className = isFormMinimized
+                    ? 'fa-solid fa-pen-to-square text-sm w-4 text-center text-amber-500'
+                    : 'fa-solid fa-eye text-sm w-4 text-center text-emerald-600';
+                mobileLbl.innerText = labelText;
             }
         }
 
@@ -17529,7 +17535,7 @@
                                 <div><span class="text-slate-500 font-bold inline-block w-32">Languages Known</span>: <span data-inline-field="languagesKnown">${escapeAttr(rec.languagesKnown || 'English, Hindi')}</span></div>
                                 ${shouldShowHobbies ? `<div><span class="text-slate-500 font-bold inline-block w-32">Hobbies & Interests</span>: <span data-inline-field="hobbies">${escapeAttr(effectiveHobbies)}</span></div>` : ''}
                                 ${renderCustomParticulars('w-32', 'text-slate-500 font-bold', false)}
-                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0" style="margin-right: 3.5px;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(addr.full || addr.line1 || '')}</div></div>
+                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0" style="margin-right: 0.25em;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
                             </div>
                         </div>
                     `,
@@ -17871,7 +17877,7 @@
                                 <div><strong class="inline-block w-32">Nationality</strong>: <span data-inline-field="nationality">${escapeAttr(rec.nationality || 'Indian')}</span></div>
                                 <div><strong class="inline-block w-32">Languages Known</strong>: <span data-inline-field="languagesKnown">${escapeAttr(rec.languagesKnown || 'English, Hindi')}</span></div>
                                 ${renderCustomParticulars('w-32', '', true)}
-                                <div class="col-span-2 flex items-start text-left"><strong class="inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</strong><span class="shrink-0" style="margin-right: 3.5px;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-900">${escapeAttr(addr.full || addr.line1 || '')}</div></div>
+                                <div class="col-span-2 flex items-start text-left"><strong class="inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</strong><span class="shrink-0" style="margin-right: 0.25em;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-900">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
                             </div>
                         </div>
                     `,
@@ -18037,7 +18043,7 @@
                                 <div><span class="text-slate-500 font-bold inline-block w-32">Languages Known</span>: <span data-inline-field="languagesKnown">${escapeAttr(rec.languagesKnown || 'English, Hindi')}</span></div>
                                 ${shouldShowHobbies ? `<div><span class="text-slate-500 font-bold inline-block w-32">Hobbies & Interests</span>: <span data-inline-field="hobbies">${escapeAttr(effectiveHobbies)}</span></div>` : ''}
                                 ${renderCustomParticulars('w-32', 'text-slate-500 font-bold', false)}
-                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0" style="margin-right: 3.5px;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(addr.full || addr.line1 || '')}</div></div>
+                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0" style="margin-right: 0.25em;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
                             </div>
                         </div>
                     `,
@@ -18214,7 +18220,7 @@
                                 <div><span class="text-slate-500 font-bold inline-block w-32">Languages Known</span>: <span data-inline-field="languagesKnown">${escapeAttr(rec.languagesKnown || 'English, Hindi')}</span></div>
                                 ${shouldShowHobbies ? `<div><span class="text-slate-500 font-bold inline-block w-32">Hobbies & Interests</span>: <span data-inline-field="hobbies">${escapeAttr(effectiveHobbies)}</span></div>` : ''}
                                 ${renderCustomParticulars('w-32', 'text-slate-500 font-bold', false)}
-                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0" style="margin-right: 3.5px;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(addr.full || addr.line1 || '')}</div></div>
+                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0" style="margin-right: 0.25em;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
                             </div>
                         </div>
                     `,
@@ -18386,7 +18392,7 @@
                                 ${rec.maritalStatus ? `<div><span class="text-slate-500 font-bold inline-block w-32">Marital Status</span>: <span data-inline-field="maritalStatus">${escapeAttr(rec.maritalStatus)}</span></div>` : ''}
                                 <div><span class="text-slate-500 font-bold inline-block w-32">Nationality</span>: <span data-inline-field="nationality">${escapeAttr(rec.nationality || 'Indian')}</span></div>
                                 <div><span class="text-slate-500 font-bold inline-block w-32">Languages</span>: <span data-inline-field="languagesKnown">${escapeAttr(rec.languagesKnown || 'English, Hindi')}</span></div>
-                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0" style="margin-right: 3.5px;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(addr.full || addr.line1 || '')}</div></div>
+                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0" style="margin-right: 0.25em;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
                                 ${renderCustomParticulars('w-32', 'text-slate-500 font-bold', false)}
                             </div>
                         </div>
@@ -18572,7 +18578,7 @@
                                 <div><strong class="inline-block w-32">Languages</strong>: <span data-inline-field="languagesKnown">${escapeAttr(rec.languagesKnown || 'English, Hindi')}</span></div>
                                 ${shouldShowHobbies ? `<div><strong class="inline-block w-32">Hobbies & Interests</strong>: <span data-inline-field="hobbies">${escapeAttr(effectiveHobbies)}</span></div>` : ''}
                                 ${renderCustomParticulars('w-32', 'font-bold', false)}
-                                <div class="col-span-2 flex items-start text-left"><strong class="inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</strong><span class="shrink-0" style="margin-right: 3.5px;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-900">${escapeAttr(addr.full || addr.line1 || '')}</div></div>
+                                <div class="col-span-2 flex items-start text-left"><strong class="inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</strong><span class="shrink-0" style="margin-right: 0.25em;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-900">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
                             </div>
                         </div>
                     `,
@@ -22433,6 +22439,94 @@
             const safe = sanitizeRawImageUri(url);
             return safe ? escapeAttr(safe) : '';
         }
+
+        // Dashboard Toolbar & Saved Resume Card Layout Sync
+        (() => {
+            const isVisible = (element) => {
+                if (!element || !element.isConnected) return false;
+                const style = getComputedStyle(element);
+                const rect = element.getBoundingClientRect();
+                return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+            };
+
+            const markDashboardControls = () => {
+                const dashboard = document.querySelector('#view-dashboard');
+                const dashboardActive = isVisible(dashboard);
+                document.body.classList.toggle('dashboard-active', dashboardActive);
+                document.documentElement.classList.toggle('dashboard-active', dashboardActive);
+
+                document.querySelectorAll('.dashboard-preview-control').forEach((element) => {
+                    element.classList.remove('dashboard-preview-control');
+                });
+                document.querySelectorAll('.compact-saved-resume-card').forEach((element) => {
+                    element.classList.remove('compact-saved-resume-card');
+                });
+                if (!dashboardActive) return;
+
+                const header = document.querySelector('header, [role="banner"]') || document.body;
+                header.querySelectorAll('button, [role="button"], a').forEach((control) => {
+                    const label = [control.innerText, control.getAttribute('aria-label'), control.getAttribute('title')]
+                        .filter(Boolean).join(' ').replace(/\s+/g, ' ').trim().toLowerCase();
+                    if (/print|pdf|^edit$|^view$|zoom in|zoom out/.test(label)) {
+                        control.classList.add('dashboard-preview-control');
+                    }
+                });
+
+                document.querySelectorAll('button, [role="button"], span, div').forEach((element) => {
+                    if (element.children.length > 4 || !/^\d{1,3}\s*%$/.test((element.innerText || '').trim())) return;
+                    let group = element;
+                    for (let depth = 0; depth < 3 && group.parentElement && group.parentElement !== header; depth++) {
+                        const parent = group.parentElement;
+                        if (parent.querySelectorAll('button, [role="button"]').length >= 2) {
+                            group = parent;
+                            break;
+                        }
+                        group = parent;
+                    }
+                    group.classList.add('dashboard-preview-control');
+                });
+
+                const heading = [...dashboard.querySelectorAll('h1,h2,h3,h4,h5,h6,div,span')]
+                    .find((element) => element.children.length < 3 && (element.innerText || '').trim().toLowerCase() === 'saved resumes');
+                if (!heading) return;
+                let panel = heading.parentElement;
+                for (let depth = 0; depth < 6 && panel && panel !== dashboard; depth++, panel = panel.parentElement) {
+                    const profileImages = [...panel.querySelectorAll('img')].filter(isVisible);
+                    if (!profileImages.length) continue;
+                    profileImages.forEach((image) => {
+                        let card = image.parentElement;
+                        while (card && card !== panel) {
+                            const style = getComputedStyle(card);
+                            const rect = card.getBoundingClientRect();
+                            const hasCardSurface = style.borderTopWidth !== '0px' || style.boxShadow !== 'none' || style.backgroundColor !== 'rgba(0, 0, 0, 0)';
+                            if (hasCardSurface && rect.width >= image.getBoundingClientRect().width && rect.height > image.getBoundingClientRect().height) {
+                                card.classList.add('compact-saved-resume-card');
+                                break;
+                            }
+                            card = card.parentElement;
+                        }
+                    });
+                    break;
+                }
+            };
+
+            let queued = false;
+            const schedule = () => {
+                if (queued) return;
+                queued = true;
+                requestAnimationFrame(() => { queued = false; markDashboardControls(); });
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => {
+                    markDashboardControls();
+                    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'aria-hidden'] });
+                }, { once: true });
+            } else {
+                markDashboardControls();
+                new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'aria-hidden'] });
+            }
+        })();
 
         // PWA Service Worker Registration
         if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {

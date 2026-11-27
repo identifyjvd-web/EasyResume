@@ -160,7 +160,7 @@ const server = http.createServer((req, res) => {
   }
 
   // Prevent aggressive browser caching during local desktop usage
-  if (ext === '.html' || ext === '.js' || ext === '.json') {
+  if (ext === '.html' || ext === '.js' || ext === '.json' || ext === '.css') {
     headers['Cache-Control'] = 'no-cache';
   }
 
