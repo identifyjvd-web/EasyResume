@@ -2319,7 +2319,7 @@
 
                 <!-- Right Header Actions (Search, Filters, Export, Print, Options Menu) -->
                 <div id="header-right-actions"
-                    class="flex items-center gap-1.5 sm:gap-2.5 ml-auto shrink-0 min-w-0 transition-all duration-200">
+                    class="flex items-center gap-1.5 sm:gap-2 ml-auto min-w-0 transition-all duration-200">
                     <!-- Mobile Search Icon Button (Height matching Options button: h-8) -->
                     <button id="mobile-search-toggle-btn" type="button" onclick="toggleMobileSearch()"
                         class="header-mobile-icon-button sm:hidden h-8 w-8 rounded-full bg-white/95 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border border-emerald-300 flex items-center justify-center text-xs shadow-xs active:scale-90 transition cursor-pointer shrink-0"
@@ -2575,6 +2575,23 @@
 
                             <div class="my-1 border-t border-slate-200"></div>
 
+                            <!-- Resume Footer Toggle (Generated Date & EasyResume Link) -->
+                            <button type="button" id="menu-item-toggle-footer"
+                                onclick="toggleResumeFooterVisibility();"
+                                class="w-full px-4 py-2.5 text-left text-xs font-bold text-slate-800 hover:text-emerald-700 hover:bg-emerald-50 flex items-center gap-3 transition group cursor-pointer"
+                                style="background-color: #ffffff !important;">
+                                <span
+                                    class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-base shrink-0 border border-slate-200">
+                                    <i id="menu-footer-toggle-icon" class="fa-solid fa-eye"></i>
+                                </span>
+                                <div class="flex-1 min-w-0">
+                                    <div class="font-extrabold text-sm text-slate-900">Resume Footer</div>
+                                    <div id="menu-footer-toggle-sub" class="text-[11px] text-slate-600 font-medium">Generated date &amp; EasyResume link</div>
+                                </div>
+                                <span id="menu-footer-toggle-badge"
+                                    class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0">SHOWN</span>
+                            </button>
+
                             <!-- Terms & Conditions & Privacy Policy (नियम, शर्तें एवं डेटा सुरक्षा) -->
                             <button type="button"
                                 onclick="openTermsModal(); closeHeaderDropdownMenu();"
@@ -2673,6 +2690,19 @@
             <button type="button" onclick="openFormatsModal(); closeMobileHeaderMenu();"
                 class="w-full py-2 px-3 rounded-xl flex items-center gap-2.5 hover:bg-slate-50 active:bg-slate-100 text-left transition cursor-pointer text-xs font-bold text-slate-700">
                 <i class="fa-solid fa-palette text-sm w-4 text-center text-purple-400"></i>
+                <span>Formats &amp; Colors</span>
+            </button>
+
+            <!-- 5b. Hide / Show Resume Footer -->
+            <button type="button" onclick="toggleResumeFooterVisibility();"
+                class="w-full py-2 px-3 rounded-xl flex items-center justify-between hover:bg-slate-50 active:bg-slate-100 text-left transition cursor-pointer text-xs font-bold text-slate-700">
+                <span class="flex items-center gap-2.5">
+                    <i id="mobile-footer-toggle-icon" class="fa-solid fa-eye text-sm w-4 text-center text-emerald-500"></i>
+                    <span>Resume Footer</span>
+                </span>
+                <span id="mobile-footer-toggle-badge"
+                    class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-extrabold uppercase border border-emerald-200">Shown</span>
+            </button>
                 <span>Choose Format & Color</span>
             </button>
 
@@ -17535,7 +17565,7 @@
                                 <div><span class="text-slate-500 font-bold inline-block w-32">Languages Known</span>: <span data-inline-field="languagesKnown">${escapeAttr(rec.languagesKnown || 'English, Hindi')}</span></div>
                                 ${shouldShowHobbies ? `<div><span class="text-slate-500 font-bold inline-block w-32">Hobbies & Interests</span>: <span data-inline-field="hobbies">${escapeAttr(effectiveHobbies)}</span></div>` : ''}
                                 ${renderCustomParticulars('w-32', 'text-slate-500 font-bold', false)}
-                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0" style="margin-right: 0.25em;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
+                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
                             </div>
                         </div>
                     `,
@@ -17877,7 +17907,7 @@
                                 <div><strong class="inline-block w-32">Nationality</strong>: <span data-inline-field="nationality">${escapeAttr(rec.nationality || 'Indian')}</span></div>
                                 <div><strong class="inline-block w-32">Languages Known</strong>: <span data-inline-field="languagesKnown">${escapeAttr(rec.languagesKnown || 'English, Hindi')}</span></div>
                                 ${renderCustomParticulars('w-32', '', true)}
-                                <div class="col-span-2 flex items-start text-left"><strong class="inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</strong><span class="shrink-0" style="margin-right: 0.25em;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-900">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
+                                <div class="col-span-2 flex items-start text-left"><strong class="inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</strong><span class="shrink-0">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-900">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
                             </div>
                         </div>
                     `,
@@ -18043,7 +18073,7 @@
                                 <div><span class="text-slate-500 font-bold inline-block w-32">Languages Known</span>: <span data-inline-field="languagesKnown">${escapeAttr(rec.languagesKnown || 'English, Hindi')}</span></div>
                                 ${shouldShowHobbies ? `<div><span class="text-slate-500 font-bold inline-block w-32">Hobbies & Interests</span>: <span data-inline-field="hobbies">${escapeAttr(effectiveHobbies)}</span></div>` : ''}
                                 ${renderCustomParticulars('w-32', 'text-slate-500 font-bold', false)}
-                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0" style="margin-right: 0.25em;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
+                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
                             </div>
                         </div>
                     `,
@@ -18220,7 +18250,7 @@
                                 <div><span class="text-slate-500 font-bold inline-block w-32">Languages Known</span>: <span data-inline-field="languagesKnown">${escapeAttr(rec.languagesKnown || 'English, Hindi')}</span></div>
                                 ${shouldShowHobbies ? `<div><span class="text-slate-500 font-bold inline-block w-32">Hobbies & Interests</span>: <span data-inline-field="hobbies">${escapeAttr(effectiveHobbies)}</span></div>` : ''}
                                 ${renderCustomParticulars('w-32', 'text-slate-500 font-bold', false)}
-                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0" style="margin-right: 0.25em;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
+                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
                             </div>
                         </div>
                     `,
@@ -18392,7 +18422,7 @@
                                 ${rec.maritalStatus ? `<div><span class="text-slate-500 font-bold inline-block w-32">Marital Status</span>: <span data-inline-field="maritalStatus">${escapeAttr(rec.maritalStatus)}</span></div>` : ''}
                                 <div><span class="text-slate-500 font-bold inline-block w-32">Nationality</span>: <span data-inline-field="nationality">${escapeAttr(rec.nationality || 'Indian')}</span></div>
                                 <div><span class="text-slate-500 font-bold inline-block w-32">Languages</span>: <span data-inline-field="languagesKnown">${escapeAttr(rec.languagesKnown || 'English, Hindi')}</span></div>
-                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0" style="margin-right: 0.25em;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
+                                <div class="col-span-full flex items-start text-left"><span class="text-slate-500 font-bold inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</span><span class="shrink-0">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-800">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
                                 ${renderCustomParticulars('w-32', 'text-slate-500 font-bold', false)}
                             </div>
                         </div>
@@ -18578,7 +18608,7 @@
                                 <div><strong class="inline-block w-32">Languages</strong>: <span data-inline-field="languagesKnown">${escapeAttr(rec.languagesKnown || 'English, Hindi')}</span></div>
                                 ${shouldShowHobbies ? `<div><strong class="inline-block w-32">Hobbies & Interests</strong>: <span data-inline-field="hobbies">${escapeAttr(effectiveHobbies)}</span></div>` : ''}
                                 ${renderCustomParticulars('w-32', 'font-bold', false)}
-                                <div class="col-span-2 flex items-start text-left"><strong class="inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</strong><span class="shrink-0" style="margin-right: 0.25em;">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-900">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
+                                <div class="col-span-2 flex items-start text-left"><strong class="inline-block w-32 shrink-0 whitespace-nowrap">Permanent Address</strong><span class="shrink-0">:</span><div data-inline-field="address" class="flex-1 leading-tight text-slate-900">${escapeAttr(String(addr.full || addr.line1 || '').trim())}</div></div>
                             </div>
                         </div>
                     `,
@@ -22440,6 +22470,64 @@
             return safe ? escapeAttr(safe) : '';
         }
 
+        // =========================================================
+        // RESUME FOOTER VISIBILITY SETTING (HIDE / SHOW)
+        // =========================================================
+        const HIDE_FOOTER_STORAGE_KEY = 'easyresume_hide_footer';
+
+        function isResumeFooterHidden() {
+            try {
+                return localStorage.getItem(HIDE_FOOTER_STORAGE_KEY) === '1';
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function applyResumeFooterVisibility() {
+            const hidden = isResumeFooterHidden();
+            document.body.classList.toggle('hide-resume-footer', hidden);
+            document.documentElement.classList.toggle('hide-resume-footer', hidden);
+
+            const desktopIcon = document.getElementById('menu-footer-toggle-icon');
+            const desktopBadge = document.getElementById('menu-footer-toggle-badge');
+            if (desktopIcon) {
+                desktopIcon.className = hidden ? 'fa-solid fa-eye-slash text-rose-600' : 'fa-solid fa-eye text-emerald-700';
+            }
+            if (desktopBadge) {
+                desktopBadge.innerText = hidden ? 'HIDDEN' : 'SHOWN';
+                desktopBadge.className = hidden
+                    ? 'text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200 shrink-0'
+                    : 'text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 shrink-0';
+            }
+
+            const mobileIcon = document.getElementById('mobile-footer-toggle-icon');
+            const mobileBadge = document.getElementById('mobile-footer-toggle-badge');
+            if (mobileIcon) {
+                mobileIcon.className = hidden
+                    ? 'fa-solid fa-eye-slash text-sm w-4 text-center text-rose-500'
+                    : 'fa-solid fa-eye text-sm w-4 text-center text-emerald-500';
+            }
+            if (mobileBadge) {
+                mobileBadge.innerText = hidden ? 'Hidden' : 'Shown';
+                mobileBadge.className = hidden
+                    ? 'text-[10px] px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-700 font-extrabold uppercase border border-rose-200'
+                    : 'text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-extrabold uppercase border border-emerald-200';
+            }
+        }
+
+        function toggleResumeFooterVisibility() {
+            const nextHidden = !isResumeFooterHidden();
+            try {
+                localStorage.setItem(HIDE_FOOTER_STORAGE_KEY, nextHidden ? '1' : '0');
+            } catch (e) { }
+            applyResumeFooterVisibility();
+            if (typeof showToast === 'function') {
+                showToast(nextHidden ? 'Resume footer hidden!' : 'Resume footer shown!');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', applyResumeFooterVisibility);
+
         // Dashboard Toolbar & Saved Resume Card Layout Sync
         (() => {
             const isVisible = (element) => {
@@ -22465,25 +22553,12 @@
 
                 const header = document.querySelector('header, [role="banner"]') || document.body;
                 header.querySelectorAll('button, [role="button"], a').forEach((control) => {
+                    if (control.id === 'toggle-form-btn' || control.id === 'header-btn-menu') return;
                     const label = [control.innerText, control.getAttribute('aria-label'), control.getAttribute('title')]
                         .filter(Boolean).join(' ').replace(/\s+/g, ' ').trim().toLowerCase();
                     if (/print|pdf|^edit$|^view$|zoom in|zoom out/.test(label)) {
                         control.classList.add('dashboard-preview-control');
                     }
-                });
-
-                document.querySelectorAll('button, [role="button"], span, div').forEach((element) => {
-                    if (element.children.length > 4 || !/^\d{1,3}\s*%$/.test((element.innerText || '').trim())) return;
-                    let group = element;
-                    for (let depth = 0; depth < 3 && group.parentElement && group.parentElement !== header; depth++) {
-                        const parent = group.parentElement;
-                        if (parent.querySelectorAll('button, [role="button"]').length >= 2) {
-                            group = parent;
-                            break;
-                        }
-                        group = parent;
-                    }
-                    group.classList.add('dashboard-preview-control');
                 });
 
                 const heading = [...dashboard.querySelectorAll('h1,h2,h3,h4,h5,h6,div,span')]
@@ -22517,14 +22592,15 @@
                 requestAnimationFrame(() => { queued = false; markDashboardControls(); });
             };
 
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', () => {
-                    markDashboardControls();
-                    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'aria-hidden'] });
-                }, { once: true });
-            } else {
+            const startObserver = () => {
                 markDashboardControls();
-                new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'aria-hidden'] });
+                new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', startObserver, { once: true });
+            } else {
+                startObserver();
             }
         })();
 

@@ -446,3 +446,22 @@ body.sample-preview-active .a4-page-card {
 #editor-pane .grid > div {
   min-width: 0;
 }
+
+/* Hide Resume Footer (Generated Date & EasyResume link) when toggled off in settings */
+body.hide-resume-footer .resume-sheet-footer,
+body.hide-resume-footer .a4-page-card .resume-sheet-footer,
+body.hide-resume-footer #live-resume-sheet .resume-sheet-footer {
+  display: none !important;
+}
+
+body.hide-resume-footer .a4-page-card .sheet-root-inner {
+  padding-bottom: 10mm !important;
+}
+
+@media print {
+  body.hide-resume-footer .resume-sheet-footer,
+  body.hide-resume-footer .a4-page-card .resume-sheet-footer,
+  body.hide-resume-footer #live-resume-sheet .resume-sheet-footer {
+    display: none !important;
+  }
+}
