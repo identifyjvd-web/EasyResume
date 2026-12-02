@@ -1,6 +1,6 @@
 {
   "name": "easyresume",
-  "version": "2026.12.1",
+  "version": "2026.12.2",
   "description": "Professional Resume Builder Desktop App",
   "main": "server.js",
   "scripts": {

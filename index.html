@@ -30,7 +30,7 @@
         integrity="sha384-oMy41mb/qJnpJlpXOF57hSu2KGi47l/UV9+tPNrBOs7/ap5Vubj/3phrCtjutHMQ"
         crossorigin="anonymous" rel="stylesheet">
     <!-- Responsive Editor Canvas & Layout Fixes -->
-    <link rel="stylesheet" href="./responsive-fixes.css?v=2026.12.1">
+    <link rel="stylesheet" href="./responsive-fixes.css?v=2026.12.2">
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"
         integrity="sha384-r+ljwOAhwY4/kdyzMnuBg7MEVoWpTMp5EYUDntB/E9qzNwL9dAEcNrb2XaV+mJc2"
         crossorigin="anonymous"></script>
@@ -755,6 +755,14 @@
 
         tr.live-entry-highlight td {
             background-color: rgba(16, 185, 129, 0.18) !important;
+        }
+
+        /* Preserve Enter / trailing blank lines in all editable resume text fields */
+        #live-resume-sheet [data-inline-field],
+        #live-resume-sheet [data-academic-col],
+        #live-resume-sheet-page-2 [data-inline-field],
+        #live-resume-sheet-page-2 [data-academic-col] {
+            white-space: pre-wrap !important;
         }
 
         /* Real-Time Section Highlight: Neutralized to avoid persistent selected border in live edit mode */
@@ -4928,7 +4936,7 @@
             <div class="flex items-center gap-1.5 min-w-0 truncate">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>
                 <span class="text-slate-900 font-bold truncate">EasyResume&deg;</span>
-                <span id="app-version-label" class="text-emerald-700 font-mono text-[9px] sm:text-[10px] font-semibold">v2026.12.1</span>
+                <span id="app-version-label" class="text-emerald-700 font-mono text-[9px] sm:text-[10px] font-semibold">v2026.12.2</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
                 <i class="fa-solid fa-shield-halved text-emerald-600 text-[10px]"></i>
@@ -8768,6 +8776,8 @@
             if (isFormMinimized) {
                 // Form is MINIMIZED => Live Preview / Live Edit is active
                 if (typeof clearAllResumeHighlights === 'function') clearAllResumeHighlights();
+                if (typeof liveUpdateResume === 'function') liveUpdateResume();
+                if (typeof renderLiveA4Preview === 'function') renderLiveA4Preview();
                 editorPane.classList.add('hidden');
                 if (previewPane) previewPane.classList.remove('hidden');
 
@@ -8795,6 +8805,13 @@
                     setTimeout(() => {
                         fitToScreen(true);
                     }, 50);
+                }
+
+                if (window._lastEditedFormInput && typeof findMatchingSheetElement === 'function' && typeof centerSheetElement === 'function') {
+                    setTimeout(() => {
+                        const targetEl = findMatchingSheetElement(window._lastEditedFormInput);
+                        if (targetEl) centerSheetElement(targetEl, true);
+                    }, 100);
                 }
 
                 if (!silent) showToast("Full Live Preview active");
@@ -9349,7 +9366,7 @@
         // ==========================================
         // APP VERSION (CalVer: vYYYY.MM.N)
         // ==========================================
-        const EASYRESUME_APP_VERSION = 'v2026.12.1';
+        const EASYRESUME_APP_VERSION = 'v2026.12.2';
 
         function syncAppVersionLabel() {
             const versionEl = document.getElementById('app-version-label');
@@ -10659,7 +10676,7 @@
             updatePhotoFormUI(r.photoData || '');
             r.showPhoto = true;
             const chkPhoto = document.getElementById('chk-show-photo');
-            if (chkPhoto) chkPhoto.checked = true;
+            if (chkPhoto) chkPhoto.checked = (!currentResume || currentResume.showPhoto !== false);
             if (typeof updatePhotoWidthUI === 'function') updatePhotoWidthUI();
 
             // Auto-clean any legacy ? bullets safely (with robust type checking)
@@ -12517,11 +12534,41 @@
             showToast('Signature removed.');
         }
 
+        function findSignatureHighlightTarget() {
+            const sheets = [
+                document.getElementById('live-resume-sheet'),
+                document.getElementById('live-resume-sheet-page-2')
+            ].filter(Boolean);
+            for (const s of sheets) {
+                const overlay = s.querySelector('.resume-signature-overlay');
+                if (overlay) return overlay;
+            }
+            for (const s of sheets) {
+                const decl = s.querySelector('[data-section-key="declaration"]');
+                if (decl) {
+                    const sigLabel = Array.from(decl.querySelectorAll('span, div'))
+                        .find(el => el.children.length === 0 && /signature/i.test(el.textContent || ''));
+                    return sigLabel ? (sigLabel.parentElement || decl) : decl;
+                }
+            }
+            return null;
+        }
+
         function toggleSignatureVisibility(checked) {
             if (!currentResume) return;
-            currentResume.showSignature = !!checked;
+            const isShown = !!checked;
+            currentResume.showSignature = isShown;
             renderLiveA4Preview();
             saveCurrentResumeSilently();
+            if (isShown && typeof highlightAndCenterSheetElement === 'function') {
+                const sigTarget = findSignatureHighlightTarget();
+                if (sigTarget) highlightAndCenterSheetElement(sigTarget, true);
+            } else if (!isShown && typeof clearAllResumeHighlights === 'function') {
+                clearAllResumeHighlights();
+            }
+            if (typeof showToast === 'function') {
+                showToast(isShown ? 'Signature shown on Resume!' : 'Signature hidden from Resume!');
+            }
         }
 
         // ==========================================
@@ -14570,7 +14617,7 @@
                 if (cropBtn) cropBtn.classList.add('hidden');
             }
 
-            if (chkPhoto) chkPhoto.checked = true;
+            if (chkPhoto) chkPhoto.checked = (!currentResume || currentResume.showPhoto !== false);
         }
 
         function removePhoto() {
@@ -14588,13 +14635,20 @@
 
         function togglePhotoVisibility(checked) {
             if (!currentResume) return;
-            currentResume.showPhoto = true;
+            const isShown = !!checked;
+            currentResume.showPhoto = isShown;
             const checkbox = document.getElementById('chk-show-photo');
-            if (checkbox) checkbox.checked = true;
+            if (checkbox) checkbox.checked = isShown;
             liveUpdateResume();
             renderLiveA4Preview();
             if (typeof updateAtsScore === 'function') updateAtsScore();
-            if (!checked) showToast("Show on Resume stays enabled");
+            if (isShown && typeof highlightAndCenterSheetElement === 'function') {
+                const photoTarget = document.querySelector('#live-resume-sheet .resume-photo-box') || document.querySelector('#live-resume-sheet .resume-passport-photo-wrapper');
+                if (photoTarget) highlightAndCenterSheetElement(photoTarget, true);
+            } else if (!isShown && typeof clearAllResumeHighlights === 'function') {
+                clearAllResumeHighlights();
+            }
+            showToast(isShown ? "Photo shown on Resume!" : "Photo hidden from Resume!");
         }
 
         // Photo Width & Size Controller
@@ -14740,13 +14794,21 @@
             showToast(`Header title set to: ${title === 'NONE' ? 'Hidden' : title}`);
         }
 
+        let headerDocTitleClickTimer = null;
         function cycleHeaderDocTitle(e) {
             if (e) e.stopPropagation();
             if (!currentResume) return;
-            const current = getHeaderDocTitle(currentResume);
-            const sequence = ['RESUME', 'CURRICULUM VITAE', 'BIO-DATA', 'NONE'];
-            const nextIdx = (sequence.indexOf(current) + 1) % sequence.length;
-            setHeaderDocTitle(sequence[nextIdx]);
+            if (e && e.currentTarget && e.currentTarget.isContentEditable) return;
+            if (typeof activeInlineEdit !== 'undefined' && activeInlineEdit && activeInlineEdit.element && activeInlineEdit.element.dataset && activeInlineEdit.element.dataset.inlineField === 'headerDocTitle') return;
+            if (headerDocTitleClickTimer) clearTimeout(headerDocTitleClickTimer);
+            headerDocTitleClickTimer = setTimeout(() => {
+                headerDocTitleClickTimer = null;
+                if (!currentResume) return;
+                const current = getHeaderDocTitle(currentResume);
+                const sequence = ['RESUME', 'CURRICULUM VITAE', 'BIO-DATA', 'NONE'];
+                const nextIdx = (sequence.indexOf(current) + 1) % sequence.length;
+                setHeaderDocTitle(sequence[nextIdx]);
+            }, 260);
         }
 
         function updateHeaderDocTitleButtons() {
@@ -19234,6 +19296,13 @@
                 sheet.style.fontFamily = '';
             }
 
+            // Render trailing newlines visibly in all editable resume text fields
+            sheet.querySelectorAll('[data-inline-field], [data-academic-col]').forEach((el) => {
+                if (el.lastChild && el.lastChild.nodeType === 3 && /\n$/.test(el.lastChild.nodeValue)) {
+                    el.lastChild.nodeValue += '\u200B';
+                }
+            });
+
             // Auto-adjust Personal Particulars layout (1-column if bottom space available, 2-column if tight)
             autoAdjustParticularsLayout(sheet);
 
@@ -19384,6 +19453,16 @@
                 return sheet.querySelector('[data-inline-field="address"]') || sheet.querySelector('[data-section-key="particulars"]');
             }
 
+            // Photo controls
+            if (id === 'chk-show-photo' || id.includes('photo')) {
+                return sheet.querySelector('.resume-photo-box') || sheet.querySelector('.resume-passport-photo-wrapper') || null;
+            }
+
+            // Signature controls
+            if (id === 'chk-show-signature' || id.includes('signature')) {
+                return (typeof findSignatureHighlightTarget === 'function') ? findSignatureHighlightTarget() : (sheet.querySelector('.resume-signature-overlay') || sheet.querySelector('[data-section-key="declaration"]'));
+            }
+
             if (idMap[id]) {
                 const fieldKey = idMap[id];
                 const inlineEl = sheet.querySelector(`[data-inline-field="${fieldKey}"]`);
@@ -19525,6 +19604,7 @@
 
             const editorPane = document.getElementById('editor-pane');
             if (!editorPane || !editorPane.contains(input)) return;
+            window._lastEditedFormInput = input;
 
             const targetEl = findMatchingSheetElement(input);
             if (targetEl) {
@@ -21900,7 +21980,71 @@
             }
         }
 
+        function syncFormSectionFromPreviewField(fieldInfo, targetEl) {
+            if (typeof setFormSection !== 'function') return;
+            let secNum = null;
+            let focusId = null;
+
+            const fieldMap = {
+                studentName: [1, 'inp-fullname'],
+                headerDocTitle: [1, 'btn-doc-title-resume'],
+                staff_designation: [1, 'inp-work-role'],
+                workRole: [1, 'inp-work-role'],
+                mobile: [1, 'inp-mobile'],
+                email: [1, 'inp-email'],
+                address: [1, 'inp-addr-street'],
+                fatherName: [1, 'inp-fathername'],
+                dob: [1, 'inp-dob'],
+                gender: [1, 'inp-gender'],
+                maritalStatus: [1, 'inp-marital'],
+                nationality: [1, 'inp-nationality'],
+                languagesKnown: [1, 'inp-languages'],
+                hobbies: [1, 'inp-hobbies'],
+                skills: [3, 'inp-skills'],
+                companyName: [3, 'inp-company'],
+                workDuration: [3, 'inp-duration'],
+                workResponsibilities: [3, 'inp-responsibilities'],
+                projects: [3, 'inp-projects'],
+                careerObjective: [4, 'inp-objective'],
+                declarationText: [4, 'inp-declaration'],
+                declarationDate: [4, 'inp-date'],
+                declarationPlace: [4, 'inp-place']
+            };
+
+            if (typeof fieldInfo === 'string' && fieldMap[fieldInfo]) {
+                [secNum, focusId] = fieldMap[fieldInfo];
+            } else if (fieldInfo && typeof fieldInfo === 'object') {
+                if (fieldInfo.type === 'academic' || fieldInfo.type === 'academic_table') {
+                    secNum = 2;
+                } else if (fieldInfo.type === 'skill_pill') {
+                    secNum = 3;
+                    focusId = 'inp-skills';
+                }
+            }
+
+            if (!secNum && targetEl && targetEl.closest) {
+                if (targetEl.closest('[data-section-key="academic"], .academic-table-wrapper')) secNum = 2;
+                else if (targetEl.closest('[data-section-key="experience"], [data-section-key="skills"], [data-section-key="projects"], [data-section-key="custom"]')) secNum = 3;
+                else if (targetEl.closest('[data-section-key="objective"], [data-section-key="declaration"]')) secNum = 4;
+                else if (targetEl.closest('[data-section-key="particulars"]')) secNum = 1;
+            }
+
+            if (secNum) {
+                setFormSection(secNum);
+                if (focusId) {
+                    const formEl = document.getElementById(focusId);
+                    if (formEl && typeof formEl.scrollIntoView === 'function') {
+                        formEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                    }
+                }
+            }
+        }
+
         function handleInlineEditStart(rawTarget) {
+            if (typeof headerDocTitleClickTimer !== 'undefined' && headerDocTitleClickTimer) {
+                clearTimeout(headerDocTitleClickTimer);
+                headerDocTitleClickTimer = null;
+            }
             if (typeof clearAllResumeHighlights === 'function') clearAllResumeHighlights();
             if (!rawTarget) return;
             const sheet = document.getElementById('live-resume-sheet');
@@ -21933,6 +22077,7 @@
             }
 
             const fieldInfo = detectFieldFromElement(target);
+            syncFormSectionFromPreviewField(fieldInfo, target);
             activeInlineEdit = {
                 element: target,
                 field: fieldInfo,
@@ -21981,19 +22126,21 @@
                 } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
                     e.preventDefault();
                     redoResumeAction();
-                } else if (e.key === 'Enter') {
-                    const isMultiline = target.classList.contains('whitespace-pre-line') ||
-                        (target.tagName === 'P' && target.innerText.length > 80);
-                    if (isMultiline && e.shiftKey) {
-                        return;
-                    }
+                } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
                     e.preventDefault();
                     commitInlineEdit(false);
+                } else if (e.key === 'Enter') {
+                    // Allow Enter to insert blank lines naturally in all inline text editors
+                    return;
                 } else if (e.key === 'Escape') {
                     e.preventDefault();
                     cancelInlineEdit();
                 }
             };
+        }
+
+        function preserveLineBreaksTrim(str) {
+            return String(str || '').replace(/\u200B/g, '').replace(/\r\n/g, '\n').replace(/^[ \t\n]+/, '').replace(/[ \t]+$/gm, '');
         }
 
         function commitInlineEdit(fromToolbar = false) {
@@ -22006,7 +22153,7 @@
             }
             const el = activeInlineEdit.element;
             const originalText = activeInlineEdit.originalText;
-            const newText = (el.innerText || '').trim();
+            const newText = preserveLineBreaksTrim(el.innerText || '');
 
             if (activeInlineEdit.beforeInputHandler) {
                 el.removeEventListener('beforeinput', activeInlineEdit.beforeInputHandler);
@@ -22024,7 +22171,7 @@
             const editCopy = activeInlineEdit;
             activeInlineEdit = null;
 
-            if (newText === originalText.trim()) {
+            if (newText === preserveLineBreaksTrim(originalText)) {
                 const originalState = editCopy.originalState;
                 if (originalState && (el.innerHTML !== originalState.html ||
                     el.className !== originalState.className ||
@@ -22197,8 +22344,8 @@
 
         function applyAndSaveInlineEdit(el, newText, originalText, preDetectedField = null) {
             if (!currentResume) return;
-            newText = (newText || '').trim();
-            if (newText === originalText.trim()) return;
+            newText = preserveLineBreaksTrim(newText || '');
+            if (newText === preserveLineBreaksTrim(originalText)) return;
 
             let fieldInfo = preDetectedField || detectFieldFromElement(el);
             if (!fieldInfo) {

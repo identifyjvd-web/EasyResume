@@ -1,9 +1,9 @@
-const CACHE_NAME = 'easyresume-pwa-v2026.12.1';
+const CACHE_NAME = 'easyresume-pwa-v2026.12.2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './responsive-fixes.css?v=2026.12.1',
+  './responsive-fixes.css?v=2026.12.2',
   './logo.png',
   './logo-192.png'
 ];
