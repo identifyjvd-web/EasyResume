@@ -30,7 +30,7 @@
         integrity="sha384-oMy41mb/qJnpJlpXOF57hSu2KGi47l/UV9+tPNrBOs7/ap5Vubj/3phrCtjutHMQ"
         crossorigin="anonymous" rel="stylesheet">
     <!-- Responsive Editor Canvas & Layout Fixes -->
-    <link rel="stylesheet" href="./responsive-fixes.css">
+    <link rel="stylesheet" href="./responsive-fixes.css?v=2026.12.1">
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"
         integrity="sha384-r+ljwOAhwY4/kdyzMnuBg7MEVoWpTMp5EYUDntB/E9qzNwL9dAEcNrb2XaV+mJc2"
         crossorigin="anonymous"></script>
@@ -879,6 +879,16 @@
         .resume-sheet-footer a:hover {
             color: #05996c;
             text-decoration: underline;
+        }
+
+        body.hide-resume-footer .resume-sheet-footer,
+        body.hide-resume-footer .a4-page-card .resume-sheet-footer,
+        body.hide-resume-footer #live-resume-sheet .resume-sheet-footer {
+            display: none !important;
+        }
+
+        body.hide-resume-footer .a4-page-card .sheet-root-inner {
+            padding-bottom: 10mm !important;
         }
 
         /* Indian Academic Table - Strictly Constrained to 100% Container Width */
@@ -1885,6 +1895,12 @@
             #live-resume-sheet .resume-sheet-footer {
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
+            }
+
+            body.hide-resume-footer .resume-sheet-footer,
+            body.hide-resume-footer .a4-page-card .resume-sheet-footer,
+            body.hide-resume-footer #live-resume-sheet .resume-sheet-footer {
+                display: none !important;
             }
         }
 
@@ -4912,7 +4928,7 @@
             <div class="flex items-center gap-1.5 min-w-0 truncate">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0"></span>
                 <span class="text-slate-900 font-bold truncate">EasyResume&deg;</span>
-                <span id="app-version-label" class="text-emerald-700 font-mono text-[9px] sm:text-[10px] font-semibold">v2026.11.1</span>
+                <span id="app-version-label" class="text-emerald-700 font-mono text-[9px] sm:text-[10px] font-semibold">v2026.12.1</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
                 <i class="fa-solid fa-shield-halved text-emerald-600 text-[10px]"></i>
@@ -9333,7 +9349,7 @@
         // ==========================================
         // APP VERSION (CalVer: vYYYY.MM.N)
         // ==========================================
-        const EASYRESUME_APP_VERSION = 'v2026.11.1';
+        const EASYRESUME_APP_VERSION = 'v2026.12.1';
 
         function syncAppVersionLabel() {
             const versionEl = document.getElementById('app-version-label');
@@ -15502,6 +15518,9 @@
         }
 
         function renderResumeDocumentFooter(pageNumber = 1, totalPages = 1) {
+            if (typeof isResumeFooterHidden === 'function' && isResumeFooterHidden()) {
+                return '';
+            }
             const timeStr = getFormattedGeneratedDateTime();
             const pageNoHtml = (totalPages > 1 && pageNumber)
                 ? `<span class="resume-page-number font-bold text-[9px] text-slate-500 uppercase tracking-wider text-center flex-1">PAGE ${pageNumber} OF ${totalPages}</span>`
@@ -22521,6 +22540,9 @@
                 localStorage.setItem(HIDE_FOOTER_STORAGE_KEY, nextHidden ? '1' : '0');
             } catch (e) { }
             applyResumeFooterVisibility();
+            if (typeof renderLiveA4Preview === 'function') {
+                renderLiveA4Preview();
+            }
             if (typeof showToast === 'function') {
                 showToast(nextHidden ? 'Resume footer hidden!' : 'Resume footer shown!');
             }
